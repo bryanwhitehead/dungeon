@@ -1,0 +1,7 @@
+/* src/styles/globals.css */
+body {
+  margin: 0;
+  font-family: monospace;
+  background-color: #111;
+  color: #fff;
+}

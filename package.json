@@ -1,6 +1,7 @@
 {
   "name": "stonevein",
   "version": "0.1.0",
+  "homepage": "/dungeon/",
   "private": true,
   "dependencies": {
     "@testing-library/dom": "^10.4.0",
@@ -10,6 +11,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-scripts": "5.0.1",
+    "tone": "^15.1.22",
     "web-vitals": "^2.1.4"
   },
   "scripts": {

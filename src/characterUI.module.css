@@ -1,0 +1,95 @@
+.container {
+  width: 100%;
+  height: 100vh;
+  background-color: #330000;
+  color: white;
+  font-family: monospace;
+  padding: 4rem;
+  overflow: hidden;
+}
+
+.grid {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 400px 1fr;
+  grid-template-areas:
+    "top top"
+    "left right"
+    "bottom bottom";
+  gap: 22px;
+  height: 100%;
+}
+
+/* Grid Areas */
+.topRow {
+  grid-area: top;
+  height: 40px;
+}
+
+.leftColumn {
+  grid-area: left;
+  display: flex;
+  flex-direction: column;
+  height: 592px;
+  justify-content: space-between;
+}
+
+.rightColumn {
+  grid-area: right;
+}
+
+.bottomRow {
+  grid-area: bottom;
+  padding: 8px;
+}
+
+.characterInfo {
+  line-height: 1.5;
+}
+
+.viewport {
+  width: 100%;
+  height: 300px;
+  background-color: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
+  display: block;
+  background-color: black;
+}
+
+.characterInfo {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2 columns side by side */
+  column-gap: 2rem;
+  line-height: 1.5;
+}
+
+.saveLoadButtons {
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 1rem;
+  z-index: 1000;
+}
+
+.saveLoadButtons button,
+.saveLoadButtons label {
+  background-color: black;
+  color: white;
+  font-family: monospace;
+  border: 1px solid white;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.saveLoadButtons input {
+  display: none;
+}
+
+.saveLoadButtons label {
+  display: inline-block;
+}
