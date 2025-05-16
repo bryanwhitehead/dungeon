@@ -75,7 +75,8 @@ const revealAdjacentRooms = (level, player) => {
 };
 
 export const renderDungeon = (ctx, level, player, objects = []) => {
-  const { map, floorChar, floorColor, visitedRooms } = level;
+  const { map, floorChar, floorColor, visitedRooms, levelIndex } = level;
+  console.log('level', level)
   if (!ctx || !map || !player) return;
 
   const tileSize = 16;
@@ -158,21 +159,35 @@ export const renderDungeon = (ctx, level, player, objects = []) => {
       }
   
       if (tile.type === 'wall') {
-        const hasFloorNeighbor = checkFloorNeighbors(map, tile); // ✅ ADD THIS
-const char = getWallChar(map, tile);
+  const hasFloorNeighbor = checkFloorNeighbors(map, tile);
+  const char = getWallChar(map, tile);
 
-ctx.fillStyle = hasFloorNeighbor ? 'lightgray' : '#333';
+  // pick your two tones based on level ranges
+  let primary, secondary;
+  if (levelIndex < 16) {
+    primary   = 'lightgray';
+    secondary = '#333';
+  } else if (levelIndex <= 22) {
+    primary   = 'tan';
+    secondary = '#b5651d';
+  } else {
+    primary   = 'darkred';
+    secondary = '#800000';
+  }
 
-        if (char === '═') {
-          // ✨ Stretch horizontal wall wider by drawing it twice
-          ctx.fillText(char, x - tileSize / 4, y); // left half
-          ctx.fillText(char, x + tileSize / 4, y); // right half
-        } else {
-          // Normal for all other walls
-          ctx.fillText(char, x, y);
-        }
-  
-      } else if (tile.type === 'floor') {
+  // use primary *or* secondary here
+  ctx.fillStyle = hasFloorNeighbor ? primary : secondary;
+
+  // x and y are already in pixel coords (center of tile)
+  if (char === '═') {
+    ctx.fillText(char, x - tileSize/4, y);
+    ctx.fillText(char, x + tileSize/4, y);
+  } else {
+    ctx.fillText(char, x, y);
+  }
+
+  return;  // skip the floor-drawing logic below
+} else if (tile.type === 'floor') {
         ctx.fillStyle = floorColor;
         ctx.fillText(floorChar, x, y);
   
@@ -193,58 +208,88 @@ ctx.fillStyle = hasFloorNeighbor ? 'lightgray' : '#333';
   
   // Draw objects
   objects.forEach(obj => {
-    const x = obj.x * tileSize;
-    const y = obj.y * tileSize;
-    const tile = map[obj.y][obj.x];
+  const x = obj.x * tileSize;
+  const y = obj.y * tileSize;
+  const tile = map[obj.y][obj.x];
 
-    // Determine if the object is in a visible area
-    const isRoomTile = tile.roomId !== undefined;
-    const isVisitedRoom = isRoomTile && level.visitedRooms.has(tile.roomId);
-    const isNearRoomTile = isRoomTile && isNearVisitedRoom(tile, level);
-    const isHallwayVisible = !isRoomTile && (
-      isWithinPlayerRadius(tile, player, 2) || level.visitedTiles.has(`${tile.x},${tile.y}`) || isNearRoomTile
-    );
+  // —— visibility logic ——
+  const isRoomTile      = tile.roomId !== undefined;
+  const isVisitedRoom   = isRoomTile && level.visitedRooms.has(tile.roomId);
+  const isNearRoomTile  = isRoomTile && isNearVisitedRoom(tile, level);
+  const isHallwayVisible = !isRoomTile && (
+    isWithinPlayerRadius(tile, player, 2)
+    || level.visitedTiles.has(`${tile.x},${tile.y}`)
+    || isNearRoomTile
+  );
+  if (!isVisitedRoom && !isNearRoomTile && !isHallwayVisible) return;
 
-    // Skip if the object is not in a visible area
-    if (!isVisitedRoom && !isNearRoomTile && !isHallwayVisible) return;
+  // —— figure out char + baseColor ——
+  let char, baseColor;
 
-    let color = 'white';
-    let char = '?';
+  if (obj.type === 'armor') {
+    const armorData = armorDatabase[obj.itemId];
+    char      = armorData?.char    || tileStyles.armor.char    || ']';
+    baseColor = armorData?.color   || tileStyles.armor.color   || 'gray';
 
-    // Handle specific object types
-    if (obj.type === 'armor') {
-        const armorData = armorDatabase[obj.itemId];
-        color = armorData?.color || tileStyles.armor.color || 'gray';
-        char = armorData?.char || tileStyles.armor.char || ']';
+  } else if (obj.type === 'fountain') {
+    // draw fountain frames and bail
+    const frame   = fountainFrames[fountainFrame];
+    const cx      = x + tileSize / 2;
+    const cy      = y + tileSize / 2;
+    frame.forEach(p => {
+      ctx.fillStyle = (p.char === 'u' || p.char === '_') ? 'gray' : 'deepskyblue';
+      ctx.fillText(p.char, cx + p.dx, cy + p.dy);
+    });
+    return;
 
-    } else if (obj.type === 'fountain') {
-        const frame = fountainFrames[fountainFrame];
-        const centerX = x + tileSize / 2;
-        const centerY = y + tileSize / 2;
+  } else if (obj.type === 'weapon') {
+    const wData   = weaponDatabase[obj.itemId];
+    char      = wData?.char    || tileStyles.weapon.char    || '/';
+    baseColor = wData?.color   || tileStyles.weapon.color   || 'white';
 
-        frame.forEach(part => {
-            ctx.fillStyle = (part.char === 'u' || part.char === '_') ? 'gray' : 'deepskyblue';
-            ctx.fillText(part.char, centerX + part.dx, centerY + part.dy);
-        });
-        return;
+  } else if (tileStyles[obj.type]) {
+    char      = tileStyles[obj.type].char;
+    baseColor = tileStyles[obj.type].color;
 
-    } else if (obj.type === 'weapon') {
-        const weaponData = weaponDatabase[obj.itemId];
-        color = weaponData?.color || tileStyles.weapon?.color || 'white';
-        char = weaponData?.char || tileStyles.weapon?.char || '/';
+  } else if (obj.type === 'monster') {
+    char      = obj.char;
+    baseColor = obj.color || 'white';
 
-    } else if (tileStyles[obj.type]) {
-        color = tileStyles[obj.type].color;
-        char = tileStyles[obj.type].char;
+  } else if (obj.type === 'scroll') {
+    const cx = x + tileSize / 2;        // center of tile
+    const cy = y + tileSize / 2;
+    const scale    = 0.7;               // 70% size
+    const fontSize = (tileSize - 2) * scale;
+    const dx       = (tileSize / 4) * scale;
 
-    } else if (obj.hostile || obj.type === 'monster') {
-        color = obj.color && CSS.supports('color', obj.color) ? obj.color : 'red';
-        char = obj.char || obj.name?.[0] || 'M';
-    }
+    ctx.fillStyle = '#D2B48C';          // tan
+    ctx.font      = `${fontSize}px monospace`;
 
-    // Draw the object
-    ctx.fillStyle = color;
-    ctx.fillText(char, x + tileSize / 2, y + tileSize / 2);
+    // left bracket at (centerX – dx)
+    ctx.fillText(']', cx - dx, cy);
+    // right bracket at (centerX + dx)
+    ctx.fillText('[', cx + dx, cy);
+
+  return;  // skip the normal single-char draw
+} else {
+    // fallback for pick-ups etc.
+    char      = obj.char || obj.type?.[0] || '?';
+    baseColor = obj.color || 'white';
+  }
+
+  // —— override for hostile+agro monsters ——
+  let drawColor = baseColor;
+  let drawFont  = `${tileSize - 2}px monospace`;
+
+  if (obj.type === 'monster' && obj.agro) {
+    drawColor = 'red';
+    drawFont  = `bold ${tileSize - 2}px monospace`;
+  }
+
+  // —— final draw ——
+  ctx.fillStyle = drawColor;
+  ctx.font      = drawFont;
+  ctx.fillText(char, x + tileSize / 2, y + tileSize / 2);
 });
 
   // Draw player

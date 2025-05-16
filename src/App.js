@@ -209,6 +209,7 @@ export default function Home() {
                   HP: {player.hp}<br />
                   AC: <br />
                   <br />
+                  On Level: {currentLevelIndex + 1}<br />
                   Gold: {gold}<br />
                   Wielding: {player.equipment?.weapon?.name || 'None'}<br />
                   Wearing: {player.equipment?.armor?.name || 'None'}<br />

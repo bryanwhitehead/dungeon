@@ -2,6 +2,9 @@ import { createFloor } from './createFloor';
 import { monsterDatabase } from '../utils/monsterDatabase';
 import { armorDatabase } from '../items/armorDatabase';
 import { weaponDatabase } from '../items/weaponDatabase';
+import { scrollDatabase } from '../utils/scrollDatabase';
+import { carveKidneyRoom } from './floors/blobs';
+import { carveRectangularRoom }        from './floors/rectangularRooms';
 
 export const createDungeon = (width, height, levelIndex = 0) => {
   const padding = 2;
@@ -31,22 +34,33 @@ export const createDungeon = (width, height, levelIndex = 0) => {
   const rooms = [];
   let roomId = 0;
 
-  for (let y = 0; y < roomGridHeight; y++) {
-    for (let x = 0; x < roomGridWidth; x++) {
+  for (let gy = 0; gy < roomGridHeight; gy++) {
+    for (let gx = 0; gx < roomGridWidth; gx++) {
       if (Math.random() > 0.2) {
-        const roomW = Math.floor(Math.random() * (sectionWidth - 4)) + 4;
-        const roomH = Math.floor(Math.random() * (sectionHeight - 4)) + 4;
-        const roomX = padding + x * sectionWidth + 1;
-        const roomY = padding + y * sectionHeight + 1;
+        const baseX = padding + gx * sectionWidth + 1;
+        const baseY = padding + gy * sectionHeight + 1;
 
-        if (roomX + roomW >= width - padding || roomY + roomH >= height - padding) continue;
-
-        const room = { id: roomId++, x: roomX, y: roomY, width: roomW, height: roomH };
-        rooms.push(room);
-
-        for (let ry = roomY; ry < roomY + roomH; ry++) {
-          for (let rx = roomX; rx < roomX + roomW; rx++) {
-            map[ry][rx] = { x: rx, y: ry, type: 'floor', roomId: room.id };
+        if (levelIndex > 21) {
+          const roomW = Math.floor(Math.random() * (sectionWidth - 4)) + 4;
+          const roomH = Math.floor(Math.random() * (sectionHeight - 4)) + 4;
+          if (baseX + roomW < width - padding &&
+              baseY + roomH < height - padding) {
+            carveKidneyRoom(map, baseX, baseY, roomW, roomH, roomId);
+            rooms.push({
+              id: roomId,
+              x: baseX, y: baseY,
+              width: roomW, height: roomH
+            });
+            roomId++;
+          }
+        } else {
+          // your old rectangular rooms
+          const roomW = Math.floor(Math.random() * (sectionWidth - 4)) + 4;
+          const roomH = Math.floor(Math.random() * (sectionHeight - 4)) + 4;
+          if (baseX + roomW < width - padding && baseY + roomH < height - padding) {
+            carveRectangularRoom(map, baseX, baseY, roomW, roomH, roomId);
+            rooms.push({ id: roomId, x: baseX, y: baseY, width: roomW, height: roomH });
+            roomId++;
           }
         }
       }
@@ -110,6 +124,8 @@ export const createDungeon = (width, height, levelIndex = 0) => {
     }
     return chests;
   };
+
+  
 
   const createFood = (map, rooms, count = 2) => {
     const food = [];
@@ -180,6 +196,37 @@ export const createDungeon = (width, height, levelIndex = 0) => {
     }
   
     return weapons;
+  };
+
+  const createScrolls = (map, rooms, count = 2) => {
+    const scrolls = [];
+    const scrollKeys = Object.keys(scrollDatabase);
+
+    for (let i = 0; i < count; i++) {
+      const room = rooms[Math.floor(Math.random() * rooms.length)];
+      const x    = room.x + Math.floor(Math.random() * room.width);
+      const y    = room.y + Math.floor(Math.random() * room.height);
+
+      if (map[y][x].type === 'floor') {
+        const randomScrollKey = scrollKeys[Math.floor(Math.random() * scrollKeys.length)];
+        const scrollData      = scrollDatabase[randomScrollKey];
+
+        scrolls.push({
+          type:      'scroll',
+          x,
+          y,
+          itemId:    randomScrollKey,
+          name:      scrollData.name,
+          effectId:  scrollData.effectId,
+          pickupable:true,
+          char:      scrollData.char,
+          color:     scrollData.color,
+          image:     scrollData.image
+        });
+      }
+    }
+
+    return scrolls;
   };
 
   const createArmor = (map, rooms, count = 1) => {
@@ -281,8 +328,9 @@ stairs.forEach(stair => {
   const fountains = createFountains(map, rooms, 0.2);
   const armor = createArmor(map, rooms);
   const weapons = createWeapons(map, rooms);
+  const scrolls   = createScrolls(map, rooms, 2);
   const [stairsUp, stairsDown] = stairs;
-  const objects = [...monsters, ...chests, ...food, ...armor, ...weapons, ...fountains];
+  const objects = [...monsters, ...chests, ...food, ...armor, ...weapons, ...fountains, ...scrolls];
   const { char: floorChar, color: floorColor } = createFloor();
 
   // 🔍 Check for overlapping objects on stairs
@@ -300,6 +348,7 @@ console.log('🔎 All Objects on Stairs Down:', objects.filter(obj => obj.x === 
     visitedTiles: new Set(),
     objects,
     stairsUp,     // ✅ Add this
-    stairsDown    // ✅ And this
+    stairsDown,
+    levelIndex
   };
 };

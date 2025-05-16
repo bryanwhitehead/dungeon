@@ -4,6 +4,7 @@ import { handleAttack } from '../combat/handleAttack';
 import { getAbsoluteImagePath } from './setInteractionImage';
 import { monsterAttack } from '../combat/monsterAttack';
 import { addXp } from '../combat/addXp';
+import { scrollDatabase } from '../utils/scrollDatabase';
 
 let interactionImageTimeout = null;
 
@@ -91,7 +92,36 @@ export const handleCollision = (player, dx, dy, objects, setObjects, setGold, se
           showTemporaryImage(armorData.image);
         }
         break;
+        
+        case 'scroll': {
+          const scrollData = scrollDatabase[targetObj.itemId];
+          if (scrollData) {
+            // ensure inventory array
+            player.inventory = player.inventory || [];
+            // add one to existing or push new
+            const existing = player.inventory.find(i => i.itemId === targetObj.itemId);
+            if (existing) {
+              existing.count = (existing.count || 1) + 1;
+              setMessage(
+                `You picked up another Scroll of ${scrollData.name}! You now have x${existing.count}.`
+              );
+            } else {
+              player.inventory.push({
+                itemId: scrollData.effectId,   // or use targetObj.itemId if you prefer
+                name: scrollData.name,
+                slot: 'scroll',
+                count: 1,
+                effectId: scrollData.effectId
+              });
+              setMessage(`You picked up a Scroll of ${scrollData.name}!`);
+            }
+            showTemporaryImage(scrollData.image);
+          }
+          break;
+        }
     }
+
+    
 
     // ✅ Remove the pickupable object (but not fountains)
     const newObjects = objects.filter((_, index) => index !== objIndex);

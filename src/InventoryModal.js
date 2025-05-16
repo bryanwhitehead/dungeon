@@ -4,7 +4,7 @@ import styles from './InventoryModal.module.css';
 
 export default function InventoryModal({ player, onClose, setPlayer }) {
   const inventory = player.inventory || [];
-  const equipped = player.equipment || {};
+  const equipped  = player.equipment || {};
 
   const handleEquip = (item) => {
     setPlayer(prev => ({
@@ -16,9 +16,27 @@ export default function InventoryModal({ player, onClose, setPlayer }) {
     }));
   };
 
+  const handleUseScroll = (scroll) => {
+    // TODO: trigger effect(scroll.effectId)
+    setPlayer(prev => {
+      const inv = prev.inventory
+        .map(i =>
+          i.itemId === scroll.itemId
+            ? { ...i, count: i.count - 1 }
+            : i
+        )
+        .filter(i => i.count > 0);
+      return { ...prev, inventory: inv };
+    });
+  };
+
+  // group by slot
   const grouped = {
     weapons: inventory.filter(i => i.slot === 'weapon'),
-    armor: inventory.filter(i => i.slot === 'armor'),
+    armor:   inventory.filter(i => i.slot === 'armor'),
+    scrolls: inventory.filter(i => i.slot === 'scroll'),
+    rings:   inventory.filter(i => i.slot === 'ring'),
+    amulets: inventory.filter(i => i.slot === 'amulet'),
   };
 
   return (
@@ -33,24 +51,41 @@ export default function InventoryModal({ player, onClose, setPlayer }) {
         <div><strong>Equipped Armor:</strong> {equipped.armor?.name || 'None'}</div>
       </div>
 
-      {Object.entries(grouped).map(([group, items]) => (
-        <div key={group} className={styles.group}>
-          <strong className={styles.groupTitle}>{group.charAt(0).toUpperCase() + group.slice(1)}</strong>
-          {items.length > 0 ? (
-            items.map((item, idx) => (
-              <button
-                key={idx}
-                className={styles.itemButton}
-                onClick={() => handleEquip(item)}
-              >
-                {item.name}
-              </button>
-            ))
-          ) : (
-            <div className={styles.empty}>—</div>
-          )}
-        </div>
-      ))}
+      <div className={styles.groups}>
+        {Object.entries(grouped).map(([group, items]) => (
+          <div key={group} className={styles.group}>
+            <strong className={styles.groupTitle}>
+              {group.charAt(0).toUpperCase() + group.slice(1)}
+            </strong>
+
+            {items.length > 0 ? (
+              <div className={styles.itemList}>
+                {items.map((item, idx) => {
+                  const isScroll = group === 'scrolls';
+                  // show "×N" if more than one
+                  const label = `${item.name}${item.count > 1 ? ` x${item.count}` : ''}`;
+
+                  return (
+                    <button
+                      key={`${item.itemId}-${idx}`}
+                      className={styles.itemButton}
+                      onClick={() =>
+                        isScroll
+                          ? handleUseScroll(item)
+                          : handleEquip(item)
+                      }
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className={styles.empty}>—</div>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+// utils/xpUtils.js
+
 const ranks = [
   "Novice",
   "Apprentice",
@@ -13,7 +15,7 @@ const ranks = [
   "Warlord Sir"
 ];
 
-// Precomputed cumulative XP needed for each rank (1.5x scaling)
+// Cumulative XP thresholds for each rank (1.5x scaling)
 const xpCumulativeThresholds = [
   0,    // Novice
   100,  // Apprentice
@@ -29,13 +31,25 @@ const xpCumulativeThresholds = [
   17095 // Warlord Sir
 ];
 
-export const getRankByXp = (xp, name = 'Hero') => {
-  for (let i = 0; i < xpCumulativeThresholds.length; i++) {
+/**
+ * Returns the rank name based on XP. Defaults XP to 0 if invalid or missing.
+ * @param {number|string} xpValue - player's XP
+ * @param {string} name - optional honorific appended to the top rank
+ * @returns {string} rank title (with name if maxed)
+ */
+export function getRankByXp(xpValue, name = 'Hero') {
+  // Safely coerce XP to a number and default to 0
+  const xp = Number(xpValue) || 0;
+
+  // Iterate thresholds starting at index 1
+  for (let i = 1; i < xpCumulativeThresholds.length; i++) {
     if (xp < xpCumulativeThresholds[i]) {
-      return ranks[i - 1] || ranks[0];
+      return ranks[i - 1];
     }
   }
+
+  // If XP exceeds all thresholds, return top rank + name
   return `${ranks[ranks.length - 1]} ${name}`;
-};
+}
 
 export { xpCumulativeThresholds };

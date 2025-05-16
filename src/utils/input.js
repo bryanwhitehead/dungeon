@@ -79,14 +79,14 @@ export const setupInput = (
       }
 
       // ✅ Move the player
+      // ✅ Move the player
       const newPlayer = { ...player, x: newX, y: newY };
       setPlayer(newPlayer);
-
-      // 🔄 Update visibility (now using the extracted component)
       updateVisibility(newPlayer, map, visitedRooms, visitedTiles);
 
+      // 🧭 Monsters now move _towards_ the **new** player position
       handleMonsterMovement(
-        player,
+        newPlayer,         // ← pass the updated player
         objects,
         map,
         handleCollision,
@@ -97,11 +97,13 @@ export const setupInput = (
         setPlayer
       );
 
-      // 🗡️ Final check for monster collision (in case of adjacent attack)
-      const monsterOnPlayer = objects.find(monster => monster.x === newPlayer.x && monster.y === newPlayer.y && monster.agro);
+      // 🗡️ Only now do a final collision check if a monster landed on the player
+      const monsterOnPlayer = objects.find(m =>
+        m.x === newPlayer.x && m.y === newPlayer.y && m.agro
+      );
       if (monsterOnPlayer) {
         handleCollision(
-          player,
+          newPlayer,
           0,
           0,
           objects,

@@ -30,14 +30,14 @@ export const generateDungeonLevels = (width = 50, height = 37) => {
     if (stairsUp) stairsUp.type = 'stairsUp';
     if (stairsDown) stairsDown.type = 'stairsDown';
 
-    const placed = placeObjects(map, levelIndex, [
-      { type: 'chest', count: Math.floor(Math.random() * 4) + 2 },
-      { type: 'fountain', count: 1, chance: 0.3 },
-      { type: 'food', count: 3 },
-      { type: 'armor', count: 3, chance: 1.0 },
-    ]);
+    // const placed = placeObjects(map, levelIndex, [
+    //   { type: 'chest', count: Math.floor(Math.random() * 4) + 2 },
+    //   { type: 'fountain', count: 1, chance: 0.3 },
+    //   { type: 'food', count: 3 },
+    //   { type: 'armor', count: 3, chance: 1.0 },
+    // ]);
 
-    const objects = [...placed, ...monsters];
+    const objects = [...monsters];
 
     return {
       levelIndex,
