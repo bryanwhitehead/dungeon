@@ -46,10 +46,23 @@ export default function InventoryModal({ player, onClose, setPlayer }) {
         <button className={styles.closeButton} onClick={onClose}>&times;</button>
       </div>
 
+      {/* ----------------------- */}
+      {/* Equipped section */}
       <div className={styles.equipped}>
-        <div><strong>Equipped Weapon:</strong> {equipped.weapon?.name || 'None'}</div>
-        <div><strong>Equipped Armor:</strong> {equipped.armor?.name || 'None'}</div>
+        <div>
+          <strong>Weapon:</strong> {equipped.weapon?.name || 'None'}
+        </div>
+        <div>
+          <strong>Armor:</strong> {equipped.armor?.name || 'None'}
+        </div>
+        <div>
+          <strong>Ring:</strong> {equipped.ring?.name || 'None'}
+        </div>
+        <div>
+          <strong>Amulet:</strong> {equipped.amulet?.name || 'None'}
+        </div>
       </div>
+      {/* ----------------------- */}
 
       <div className={styles.groups}>
         {Object.entries(grouped).map(([group, items]) => (
@@ -62,7 +75,6 @@ export default function InventoryModal({ player, onClose, setPlayer }) {
               <div className={styles.itemList}>
                 {items.map((item, idx) => {
                   const isScroll = group === 'scrolls';
-                  // show "×N" if more than one
                   const label = `${item.name}${item.count > 1 ? ` x${item.count}` : ''}`;
 
                   return (

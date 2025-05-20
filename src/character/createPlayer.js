@@ -9,6 +9,8 @@ export const createPlayer = (name, stats) => ({
   equipment: {
       weapon: { name: 'Dagger', itemId: 'dagger', slot: 'weapon', damage: 3 },
       armor: { name: 'Leather', itemId: 'leather', slot: 'armor', armorClass: 2 },
+      ring:   null,
+      amulet: null,
   },
   inventory: [
     // Weapons (IDs must match the weaponDatabase exactly)
@@ -30,5 +32,17 @@ export const createPlayer = (name, stats) => ({
     { name: 'Chain', itemId: 'chain', slot: 'armor', armorClass: 4 },
     { name: 'Plate', itemId: 'plate', slot: 'armor', armorClass: 6 },
     { name: 'Banded', itemId: 'banded', slot: 'armor', armorClass: 8 },
+    
+    // Scrolls
+    { name: 'Scroll of Healing', itemId: 'scroll-heal', slot: 'scroll', effectId: 'heal-20', count: 3 },
+    { name: 'Scroll of Fireball', itemId: 'scroll-fb',   slot: 'scroll', effectId: 'fireball', count: 1 },
+
+    // Rings (statsDiff will be applied when equipped)
+    { name: 'Ring of Strength',  itemId: 'ring-str', slot: 'ring',  statsDiff: { str: +1 } },
+    { name: 'Ring of Dexterity', itemId: 'ring-dex', slot: 'ring',  statsDiff: { dex: +1 } },
+
+    // Amulets
+    { name: 'Amulet of Vigor',   itemId: 'amulet-vig', slot: 'amulet', statsDiff: { maxHp: +10 } },
+    { name: 'Amulet of Guarding',itemId: 'amulet-gua', slot: 'amulet', statsDiff: { armorClass: +1 } },
 ]
 });

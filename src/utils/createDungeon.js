@@ -2,7 +2,9 @@ import { createFloor } from './createFloor';
 import { monsterDatabase } from '../utils/monsterDatabase';
 import { armorDatabase } from '../items/armorDatabase';
 import { weaponDatabase } from '../items/weaponDatabase';
-import { scrollDatabase } from '../utils/scrollDatabase';
+import { scrollDatabase } from '../items/scrollDatabase';
+import { amuletDatabase } from '../items/amuletDatabase';
+import { ringDatabase } from '../items/ringDatabase';
 import { carveKidneyRoom } from './floors/blobs';
 import { carveRectangularRoom }        from './floors/rectangularRooms';
 
@@ -168,35 +170,103 @@ export const createDungeon = (width, height, levelIndex = 0) => {
 };
 
   const createWeapons = (map, rooms, count = 2) => {
-    const weapons = [];
-    const weaponKeys = Object.keys(weaponDatabase);
-  
+      const weapons = [];
+      const weaponKeys = Object.keys(weaponDatabase);
+    
+      for (let i = 0; i < count; i++) {
+        const room = rooms[Math.floor(Math.random() * rooms.length)];
+        const x = room.x + Math.floor(Math.random() * room.width);
+        const y = room.y + Math.floor(Math.random() * room.height);
+    
+        if (map[y][x].type === 'floor') {
+          const randomWeaponKey = weaponKeys[Math.floor(Math.random() * weaponKeys.length)];
+          const weaponData = weaponDatabase[randomWeaponKey];
+    
+          weapons.push({
+            type: 'weapon',
+            x,
+            y,
+            itemId: randomWeaponKey,
+            name: weaponData.name,
+            slot: 'weapon',
+            pickupable: true,
+            char: weaponData.char,
+            color: weaponData.color,
+            image: weaponData.image,
+          });
+        }
+      }
+    
+      return weapons;
+    };
+
+    const createRings = (map, rooms, count = 1) => {
+    const rings    = [];
+    const ringKeys = Object.keys(ringDatabase);
+
     for (let i = 0; i < count; i++) {
       const room = rooms[Math.floor(Math.random() * rooms.length)];
-      const x = room.x + Math.floor(Math.random() * room.width);
-      const y = room.y + Math.floor(Math.random() * room.height);
-  
+      const x    = room.x + Math.floor(Math.random() * room.width);
+      const y    = room.y + Math.floor(Math.random() * room.height);
+
       if (map[y][x].type === 'floor') {
-        const randomWeaponKey = weaponKeys[Math.floor(Math.random() * weaponKeys.length)];
-        const weaponData = weaponDatabase[randomWeaponKey];
-  
-        weapons.push({
-          type: 'weapon',
-          x,
-          y,
-          itemId: randomWeaponKey,
-          name: weaponData.name,
-          slot: 'weapon',
+        const key   = ringKeys[Math.floor(Math.random() * ringKeys.length)];
+        const data  = ringDatabase[key];
+
+        rings.push({
+          type:       'ring',
+          x, y,
+          itemId:     key,
+          name:       data.name,
+          effectId:   data.effectId,
           pickupable: true,
-          char: weaponData.char,
-          color: weaponData.color,
-          image: weaponData.image,
+          char:       data.char,
+          color:      data.color,
+          color1:     data.color1,
+          image:      data.image,
+          statsDiff:  data.statsDiff,    // carry over any stat bonuses
         });
       }
     }
-  
-    return weapons;
+
+    return rings;
   };
+
+  
+const createAmulets = (map, rooms, count = 1) => {
+  const amulets    = [];
+  const amuletKeys = Object.keys(amuletDatabase);
+
+  for (let i = 0; i < count; i++) {
+    const room = rooms[Math.floor(Math.random() * rooms.length)];
+    const x    = room.x + Math.floor(Math.random() * room.width);
+    const y    = room.y + Math.floor(Math.random() * room.height);
+
+    if (map[y][x].type === 'floor') {
+      const key  = amuletKeys[Math.floor(Math.random() * amuletKeys.length)];
+      const data = amuletDatabase[key];
+
+      amulets.push({
+        type:        'amulet',
+        slot:        'amulet',
+        x, y,
+        itemId:      key,
+        name:        data.name,
+        effectId:    data.effectId,
+        pickupable:  true,
+        char:        data.char,
+        color:       data.color,    // base glyph color
+        color1:      data.color1,   // blink #1
+        color2:      data.color2,   // blink #2
+        color3:      data.color3,   // blink #3
+        image:       data.image,
+        statsDiff:   data.statsDiff,
+      });
+    }
+  }
+
+  return amulets;
+};
 
   const createScrolls = (map, rooms, count = 2) => {
     const scrolls = [];
@@ -292,7 +362,7 @@ export const createDungeon = (width, height, levelIndex = 0) => {
               currentHp: template.hp
           });
 
-            console.log(`🔍 Spawned ${type} - Hostile: ${template.hostile}, Agro: ${isInitiallyAgro}`);
+            // console.log(`🔍 Spawned ${type} - Hostile: ${template.hostile}, Agro: ${isInitiallyAgro}`);
         }
     }
 
@@ -319,7 +389,7 @@ stairs.forEach(stair => {
 
 stairs.forEach(stair => {
   const tile = map[stair.y][stair.x];
-  console.log(`🛠️ Tile at (${stair.x}, ${stair.y}):`, tile);
+  // console.log(`🛠️ Tile at (${stair.x}, ${stair.y}):`, tile);
 });
 
 
@@ -329,14 +399,15 @@ stairs.forEach(stair => {
   const armor = createArmor(map, rooms);
   const weapons = createWeapons(map, rooms);
   const scrolls   = createScrolls(map, rooms, 2);
+  const rings   = createRings(map, rooms, 2);
+  const amulets = createAmulets(map, rooms, 2);
   const [stairsUp, stairsDown] = stairs;
-  const objects = [...monsters, ...chests, ...food, ...armor, ...weapons, ...fountains, ...scrolls];
+  const objects = [...monsters, ...chests, ...food, ...armor, ...weapons, ...fountains, ...scrolls, ...rings, ...amulets];
   const { char: floorChar, color: floorColor } = createFloor();
 
   // 🔍 Check for overlapping objects on stairs
-console.log('🔎 All Objects on Stairs Up:', objects.filter(obj => obj.x === stairsUp.x && obj.y === stairsUp.y));
-console.log('🔎 All Objects on Stairs Down:', objects.filter(obj => obj.x === stairsDown.x && obj.y === stairsDown.y));
-
+// console.log('🔎 All Objects on Stairs Up:', objects.filter(obj => obj.x === stairsUp.x && obj.y === stairsUp.y));
+// console.log('🔎 All Objects on Stairs Down:', objects.filter(obj => obj.x === stairsDown.x && obj.y === stairsDown.y));
 
 
   return {

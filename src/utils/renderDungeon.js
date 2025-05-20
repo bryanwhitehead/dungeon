@@ -1,59 +1,11 @@
 import { tileStyles } from './tileStyles';
 import { armorDatabase } from '../items/armorDatabase';
 import { weaponDatabase } from '../items/weaponDatabase';
+import { fountainFrames } from './animations/fountainFrames';
+import { amuletFrames } from './animations/amuletFrames';
 
 let fountainFrame = 0;
-
-const fountainFrames = [
-  // Frame 0 - Bubble starts in the middle, rises a bit
-  [
-    { char: '·', dx: 0, dy: -3 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 1 - Bubble rises higher and starts to drift left
-  [
-    { char: '°', dx: -2, dy: -4 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 2 - Bubble reaches the top and moves further left
-  [
-    { char: '·', dx: -4, dy: -5 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 3 - Bubble resets, no bubble this frame
-  [
-    { char: ' ', dx: 0, dy: -3 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 4 - Bubble starts in the middle again, this time drifting right
-  [
-    { char: '·', dx: 0, dy: -3 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 5 - Bubble rises higher and starts to drift right
-  [
-    { char: '°', dx: 2, dy: -4 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 6 - Bubble reaches the top and moves further right
-  [
-    { char: '·', dx: 4, dy: -5 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-  // Frame 7 - Bubble resets, no bubble this frame
-  [
-    { char: ' ', dx: 0, dy: -3 },
-    { char: 'u', dx: 0, dy: 3 },
-    { char: '_', dx: 0, dy: 1 }
-  ],
-];
+let amuletFrame   = 0;
 
 const revealAdjacentRooms = (level, player) => {
   const { map, visitedRooms } = level;
@@ -76,7 +28,6 @@ const revealAdjacentRooms = (level, player) => {
 
 export const renderDungeon = (ctx, level, player, objects = []) => {
   const { map, floorChar, floorColor, visitedRooms, levelIndex } = level;
-  console.log('level', level)
   if (!ctx || !map || !player) return;
 
   const tileSize = 16;
@@ -242,7 +193,67 @@ export const renderDungeon = (ctx, level, player, objects = []) => {
     });
     return;
 
-  } else if (obj.type === 'weapon') {
+  } else if (obj.type === 'amulet') {
+  const cx = x + tileSize/2;
+  const cy = y + tileSize/2;
+
+  // ◉ circle parameters (you can adjust offsetY to move it up/down)
+  const circleScale = 0.15;
+  const radius      = tileSize * circleScale;
+  const offsetX     = -1;  
+  const offsetY     =  5; 
+
+  // ◉ blink every 2s
+  const blinkColors = [ obj.color1, obj.color2, obj.color3 ];
+  const intervalMs  = 500;
+  const idx         = Math.floor(Date.now() / intervalMs) % blinkColors.length;
+  const glowColor   = blinkColors[idx] || obj.color;
+
+  // draw the small glowing circle
+  ctx.beginPath();
+  ctx.arc(cx + offsetX, cy + offsetY, radius, 0, Math.PI * 2);
+  ctx.fillStyle = glowColor;
+  ctx.fill();
+
+  // ◉ draw the rotated glyph
+  const glyphScale = 1.0;               // 50% of tile size
+  const angle      = 190 * Math.PI/180; // rotate 190°
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font         = `${tileSize * glyphScale}px sans-serif`;
+  ctx.fillStyle    = obj.color || 'white';
+  ctx.fillText(obj.char, 0, 0);
+  ctx.restore();
+
+  return;
+} else if (obj.type === 'ring') {
+  const cx = x + tileSize / 2;
+  const cy = y + tileSize / 2;
+
+  console.log('obj', obj)
+  // draw the '*' glow behind the ring, using color1
+  ctx.save();
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font         = `${tileSize * 0.8}px sans-serif`;
+  ctx.fillStyle    = obj.color1 || 'white';
+  ctx.fillText('*', cx, cy);
+  ctx.restore();
+
+  // draw the ring glyph ('o') on top in its base color
+  ctx.save();
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font         = `${tileSize * 0.8}px sans-serif`;
+  ctx.fillStyle    = obj.color || 'white';
+  ctx.fillText(obj.char, cx, cy);
+  ctx.restore();
+
+  return;
+}  else if (obj.type === 'weapon') {
     const wData   = weaponDatabase[obj.itemId];
     char      = wData?.char    || tileStyles.weapon.char    || '/';
     baseColor = wData?.color   || tileStyles.weapon.color   || 'white';

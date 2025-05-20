@@ -8,7 +8,7 @@ export const handleAttack = (attacker, defender) => {
   hitChance = Math.max(0.1, Math.min(0.95, hitChance)); // clamp to 10–95%
 
   const didHit = Math.random() < hitChance;
-  console.log(`🎯 Hit chance: ${Math.round(hitChance * 100)}% → ${didHit ? 'HIT' : 'MISS'}`)
+  // console.log(`🎯 Hit chance: ${Math.round(hitChance * 100)}% → ${didHit ? 'HIT' : 'MISS'}`)
 
   if (!didHit) {
     const normalMisses = [

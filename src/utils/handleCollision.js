@@ -4,7 +4,9 @@ import { handleAttack } from '../combat/handleAttack';
 import { getAbsoluteImagePath } from './setInteractionImage';
 import { monsterAttack } from '../combat/monsterAttack';
 import { addXp } from '../combat/addXp';
-import { scrollDatabase } from '../utils/scrollDatabase';
+import { scrollDatabase } from '../items/scrollDatabase';
+import { ringDatabase   } from '../items/ringDatabase';
+import { amuletDatabase } from '../items/amuletDatabase';
 
 let interactionImageTimeout = null;
 
@@ -71,6 +73,50 @@ export const handleCollision = (player, dx, dy, objects, setObjects, setGold, se
           showTemporaryImage(weaponData.image);
         }
         break;
+
+        case 'ring': {
+      const ringData = ringDatabase[targetObj.itemId];
+      if (ringData) {
+        player.inventory = player.inventory || [];
+        const existing = player.inventory.find(i => i.itemId === targetObj.itemId);
+        if (existing) {
+          existing.count = (existing.count || 1) + 1;
+          setMessage(`You picked up another ${ringData.name}! You now have x${existing.count}.`);
+        } else {
+          player.inventory.push({
+            ...ringData,
+            itemId: targetObj.itemId,
+            slot: 'ring',
+            count: 1
+          });
+          setMessage(`You picked up ${ringData.name}!`);
+        }
+        showTemporaryImage(ringData.image);
+      }
+      break;
+    }
+
+    case 'amulet': {
+      const amuletData = amuletDatabase[targetObj.itemId];
+      if (amuletData) {
+        player.inventory = player.inventory || [];
+        const existing = player.inventory.find(i => i.itemId === targetObj.itemId);
+        if (existing) {
+          existing.count = (existing.count || 1) + 1;
+          setMessage(`You picked up another ${amuletData.name}! You now have x${existing.count}.`);
+        } else {
+          player.inventory.push({
+            ...amuletData,
+            itemId: targetObj.itemId,
+            slot: 'amulet',
+            count: 1
+          });
+          setMessage(`You picked up ${amuletData.name}!`);
+        }
+        showTemporaryImage(amuletData.image);
+      }
+      break;
+    }
 
       case 'armor':
         const armorData = armorDatabase[targetObj.itemId];

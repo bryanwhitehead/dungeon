@@ -4,7 +4,7 @@ export const scrollDatabase = {
     effectId: 'enchantWeapon',
     description: 'Permanently grants +1 damage to your equipped weapon.',
     char: '?',
-    color: 'rgb(255,250,230)',      // pale gold
+    color: 'rgb(184, 178, 133)',      // tan
     image: 'dungeon/images/scrolls/enchant_weapon.png'
   },
 
@@ -13,7 +13,7 @@ export const scrollDatabase = {
     effectId: 'enchantArmor',
     description: 'Permanently grants +1 to your equipped armor class.',
     char: '?',
-    color: 'rgb(230,245,255)',      // pale blue
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/enchant_armor.png'
   },
 
@@ -22,7 +22,7 @@ export const scrollDatabase = {
     effectId: 'haste',
     description: 'Doubles your movement speed for 20 turns.',
     char: '?',
-    color: 'rgb(240,230,255)',      // pale purple
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/haste.png'
   },
 
@@ -31,7 +31,7 @@ export const scrollDatabase = {
     effectId: 'fearMonster',
     description: 'Causes the nearest monster to flee in terror.',
     char: '?',
-    color: 'rgb(230,230,230)',      // pale gray
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/fear_monster.png'
   },
 
@@ -40,7 +40,7 @@ export const scrollDatabase = {
     effectId: 'teleport',
     description: 'Instantly transports you to a random floor tile.',
     char: '?',
-    color: 'rgb(230,255,255)',      // pale cyan
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/teleport.png'
   },
 
@@ -49,7 +49,7 @@ export const scrollDatabase = {
     effectId: 'summonMonster',
     description: 'Summons a friendly creature to fight by your side for 10 turns.',
     char: '?',
-    color: 'rgb(255,230,255)',      // pale magenta
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/summon_monster.png'
   },
 
@@ -58,7 +58,7 @@ export const scrollDatabase = {
     effectId: 'fireball',
     description: 'Deals 10 fire damage in a radius-1 blast.',
     char: '?',
-    color: 'rgb(255,235,200)',      // pale orange
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/fireball.png'
   },
 
@@ -67,7 +67,7 @@ export const scrollDatabase = {
     effectId: 'invisibility',
     description: 'You become invisible for 15 turns.',
     char: '?',
-    color: 'rgb(245,245,245)',      // near-white
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/invisibility.png'
   },
 
@@ -76,7 +76,7 @@ export const scrollDatabase = {
     effectId: 'identify',
     description: 'Reveals the properties of the item in your hand.',
     char: '?',
-    color: 'rgb(255,255,230)',      // pale yellow
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/identify.png'
   },
 
@@ -85,7 +85,7 @@ export const scrollDatabase = {
     effectId: 'telekinesis',
     description: 'Move an object or monster one tile at a distance.',
     char: '?',
-    color: 'rgb(230,240,255)',      // pale sky blue
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/telekinesis.png'
   },
 
@@ -94,7 +94,7 @@ export const scrollDatabase = {
     effectId: 'healing',
     description: 'Restores 20 HP instantly.',
     char: '?',
-    color: 'rgb(240,255,240)',      // pale green
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/healing.png'
   },
 
@@ -103,7 +103,7 @@ export const scrollDatabase = {
     effectId: 'magicMapping',
     description: 'Reveals the entire map of the current level.',
     char: '?',
-    color: 'rgb(245,240,255)',      // pale lavender
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/magic_mapping.png'
   },
 
@@ -112,7 +112,7 @@ export const scrollDatabase = {
     effectId: 'protection',
     description: 'Grants +2 AC for 25 turns.',
     char: '?',
-    color: 'rgb(255,245,240)',      // pale peach
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/protection.png'
   },
 
@@ -121,7 +121,7 @@ export const scrollDatabase = {
     effectId: 'frost',
     description: 'Deals 8 cold damage and chills enemies in a line.',
     char: '?',
-    color: 'rgb(235,245,255)',      // pale ice blue
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/frost.png'
   },
 
@@ -130,7 +130,7 @@ export const scrollDatabase = {
     effectId: 'lightningBolt',
     description: 'Strikes a single target for 12 lightning damage.',
     char: '?',
-    color: 'rgb(230,235,255)',      // pale electric blue
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/lightning_bolt.png'
   },
 
@@ -139,7 +139,7 @@ export const scrollDatabase = {
     effectId: 'confusion',
     description: 'Confuses the nearest monster for 5 turns.',
     char: '?',
-    color: 'rgb(255,230,240)',      // pale rose
+    color: 'rgb(184, 178, 133)',
     image: 'dungeon/images/scrolls/confusion.png'
   }
 };
