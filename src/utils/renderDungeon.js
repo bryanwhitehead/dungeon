@@ -233,7 +233,6 @@ export const renderDungeon = (ctx, level, player, objects = []) => {
   const cx = x + tileSize / 2;
   const cy = y + tileSize / 2;
 
-  console.log('obj', obj)
   // draw the '*' glow behind the ring, using color1
   ctx.save();
   ctx.textAlign    = 'center';

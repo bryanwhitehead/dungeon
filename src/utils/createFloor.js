@@ -5,7 +5,7 @@ export const createFloor = () => {
     // Brighter color for testing
     const hue = Math.floor(Math.random() * 360);
     const saturation = Math.floor(Math.random() * 50) + 20; // 50% - 100% saturation
-    const lightness = Math.floor(Math.random() * 5) + 10;  // 10% - 30% lightness
+    const lightness = Math.floor(Math.random() * 5) + 5;  // 10% - 30% lightness
     const color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
   
     return { char, color };

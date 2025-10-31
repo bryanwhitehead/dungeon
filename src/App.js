@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { getRankByXp } from './combat/xpUtils';
-import { generateDungeonLevels } from './utils/generateDungeonLevels';
-import { createPlayer } from './character/createPlayer';
+// import { generateDungeonLevels } from './utils/generateDungeonLevels';
+// import { createPlayer } from './character/createPlayer';
 import { createDungeon } from './utils/createDungeon';
 import StartScreen from './StartScreen';
 import { getAbsoluteImagePath } from './utils/setInteractionImage';
@@ -284,7 +284,7 @@ export default function Home() {
           <button
             onClick={() =>
               setPlayer(prev => {
-                const maxHp = prev.stats?.hp || 100;
+                const maxHp = prev.stats?.maxHp ?? 0;
                 return { ...prev, hp: maxHp };
               })
             }

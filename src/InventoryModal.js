@@ -7,13 +7,35 @@ export default function InventoryModal({ player, onClose, setPlayer }) {
   const equipped  = player.equipment || {};
 
   const handleEquip = (item) => {
-    setPlayer(prev => ({
-      ...prev,
-      equipment: {
-        ...prev.equipment,
-        [item.slot]: item,
+    setPlayer(prev => {
+      // 1) Build new equipment object
+      const newEq = { ...prev.equipment, [item.slot]
+        
+        : item };
+
+      // 2) Pull stat diffs off ring & amulet (or {} if none)
+      const ringDiff   = newEq.ring   ?.statsDiff || {};
+      const amuletDiff = newEq.amulet ?.statsDiff || {};
+
+      // 3) Rebuild stats from baseStats + bonuses
+      const newStats = { ...prev.baseStats };
+      for (const [stat, bonus] of Object.entries(ringDiff)) {
+        newStats[stat] = (newStats[stat] || 0) + bonus;
       }
-    }));
+      for (const [stat, bonus] of Object.entries(amuletDiff)) {
+        newStats[stat] = (newStats[stat] || 0) + bonus;
+      }
+
+      // 4) Clamp current HP to the new maxHp if it changed
+      const newHp = Math.min(prev.hp, newStats.maxHp);
+
+      return {
+        ...prev,
+        equipment: newEq,
+        stats:     newStats,
+        hp:        newHp,
+      };
+    });
   };
 
   const handleUseScroll = (scroll) => {

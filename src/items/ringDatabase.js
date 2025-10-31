@@ -74,12 +74,12 @@ export const ringDatabase = {
   strength: {
     name: 'Ring of Strength',
     effectId: 'strengthBoost',
-    description: '+1 to Strength (increases melee damage).',
+    description: '+2 to Strength (increases melee damage).',
     char: 'o',
     color: 'rgb(160, 158, 156)',    // pale orange
     image: 'dungeon/images/rings/ring_strength.png',
     statsDiff: {
-      damage: +3
+      str: 2
     },
     color1: 'rgb(204, 85, 6)',
     color2: 'blue',
